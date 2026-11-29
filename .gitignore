@@ -1,0 +1,17 @@
+# secrets / local settings
+.env
+.env.*
+!.env.example
+*.key
+.claude/settings.local.json
+
+# large generated media (keep final images small or use Git LFS)
+assets/raw/
+*.psd
+*.mp4
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
