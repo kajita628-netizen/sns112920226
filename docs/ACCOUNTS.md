@@ -10,11 +10,13 @@
 
 | アカウント | ハンドル | Claude がつなぐ方法 | Claude の権限 |
 |---|---|---|---|
-| GitHub | （未定） | Git Credential Manager（初回 push でブラウザからログイン） | push・リポジトリ管理 |
-| X | （未定） | 段階 1: ブラウザ（読むだけ） / 段階 2: X API | 承認済みの自分の投稿の予約投稿まで |
-| Threads | （未定） | 段階 1: ブラウザ（読むだけ） / 段階 2: Threads API | 同上 |
-| Instagram | （未定・プロアカウントに切り替え） | 段階 2: Instagram Graph API | 同上 |
-| note | （未定） | ブラウザ（読むだけ）。公式 API なし | 下書きの作成まで。公開・価格設定は人間 |
+| GitHub | kajita628-netizen（`sns112920226`・非公開） | git（Git Credential Manager。初回 push で本人がブラウザでログイン） | commit・push |
+| X | （未定） | Playwright ＋ SNS 専用 Chrome プロフィール（本人が一度ログイン） | 読む／承認済みの自分の投稿／返信は入力まで（送信は本人） |
+| Threads | （未定） | 同上 | 同上 |
+| Instagram | （未定） | 同上 | 同上 |
+| note | （未定） | 同上 | 下書き保存まで。公開・価格設定は本人 |
+
+**方針（2026-11-29）: 公式 API は使わず、無料の Playwright で操作する。** 各サービスの規約は API 以外の自動操作を認めていないため、人と同じ速さ・量に抑え、まずは様子を見ながら広げる。全体図は `docs/system-map.html`。
 
 ## 2. 投稿の流れ（承認制）
 ```

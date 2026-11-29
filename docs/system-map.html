@@ -1,0 +1,291 @@
+<title>競馬AI漫画 運用マップ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: 競馬新聞の紙面 — 上に見出し、中央に全体図、下に 4 本の流れを「出馬表」のように並べる */
+:root{
+  --paper:#f6f5ef; --ink:#1d2421; --sub:#5b625d; --rule:#d3d4c9; --card:#ffffff;
+  --turf:#1f7a4d; --turf-soft:#e2f0e7; --red:#c8372d; --red-soft:#f8e3e0; --gold:#b7861f; --gold-soft:#f5ecd6;
+  --display:"Dela Gothic One","Zen Kaku Gothic New",system-ui,sans-serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#151917; --ink:#e8ebe6; --sub:#a3aaa4; --rule:#343b37; --card:#1d2220;
+  --turf:#4fc187; --turf-soft:#183326; --red:#ff6b5e; --red-soft:#3a1f1c; --gold:#e0b04a; --gold-soft:#352c17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#151917; --ink:#e8ebe6; --sub:#a3aaa4; --rule:#343b37; --card:#1d2220;
+  --turf:#4fc187; --turf-soft:#183326; --red:#ff6b5e; --red-soft:#3a1f1c; --gold:#e0b04a; --gold-soft:#352c17; color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7}
+.wrap{max-width:1080px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:40px}
+h1,h2{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.25}
+h2{font-size:22px;display:flex;align-items:baseline;gap:12px}
+h2 .tag{font-family:var(--body);font-weight:700;font-size:12px;letter-spacing:.12em;color:var(--turf)}
+p{margin:0}
+.lead{display:flex;flex-direction:column;gap:14px;border-bottom:3px double var(--rule);padding-bottom:24px}
+.concept{font-size:clamp(17px,2.4vw,20px);font-weight:700;max-width:46em}
+.concept em{font-style:normal;background:linear-gradient(transparent 62%,var(--gold-soft) 62%)}
+.meta{color:var(--sub);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--sub)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.chip.ai{background:var(--turf-soft);color:var(--turf)}
+.chip.me{background:var(--red-soft);color:var(--red)}
+.chip.pw{background:var(--gold-soft);color:var(--gold)}
+section{display:flex;flex-direction:column;gap:16px}
+.diagram{overflow-x:auto;background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:12px}
+.diagram svg{display:block;min-width:860px;width:100%;height:auto}
+svg .box{fill:var(--card);stroke:var(--rule);stroke-width:1.5}
+svg .hub{fill:var(--turf-soft);stroke:var(--turf);stroke-width:2}
+svg .me{fill:var(--red-soft);stroke:var(--red);stroke-width:2}
+svg .pw{fill:var(--gold-soft);stroke:var(--gold);stroke-width:2}
+svg .plat{fill:var(--card);stroke:var(--ink);stroke-width:1.5}
+svg .inner{fill:var(--card);stroke:var(--turf);stroke-width:1;stroke-opacity:.5}
+svg text{fill:var(--ink);font-family:var(--body);font-size:13px}
+svg .t-h{font-family:var(--display);font-size:16px}
+svg .t-s{fill:var(--sub);font-size:11.5px}
+svg .t-m{font-family:var(--mono);font-size:11px;fill:var(--sub)}
+svg .t-red{fill:var(--red);font-weight:700;font-size:12px}
+svg .t-turf{fill:var(--turf);font-weight:700;font-size:12px}
+svg .t-gold{fill:var(--gold);font-weight:700;font-size:12px}
+svg .ln{stroke:var(--ink);stroke-width:1.6;fill:none}
+svg .ln-turf{stroke:var(--turf);stroke-width:2;fill:none}
+svg .ln-red{stroke:var(--red);stroke-width:2;fill:none;stroke-dasharray:6 4}
+svg .ln-gold{stroke:var(--gold);stroke-width:2;fill:none}
+svg .ah{fill:var(--ink)} svg .ah-turf{fill:var(--turf)} svg .ah-red{fill:var(--red)} svg .ah-gold{fill:var(--gold)}
+.flows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.flows{grid-template-columns:1fr}}
+.flow{background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--turf);border-radius:4px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.flow h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.flow h3 small{font-weight:500;font-size:12px;color:var(--sub)}
+.flow ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:s}
+.flow li{display:grid;grid-template-columns:22px auto minmax(0,1fr);gap:8px;align-items:baseline;counter-increment:s;font-size:14px;line-height:1.55}
+.flow li::before{content:counter(s);font-family:var(--mono);font-size:12px;color:var(--sub);text-align:right}
+.flow .out{font-size:12.5px;color:var(--sub);border-top:1px dashed var(--rule);padding-top:8px}
+code{font-family:var(--mono);font-size:.86em;background:var(--paper);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:620px}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--rule);border-radius:4px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:12px;letter-spacing:.08em;color:var(--sub);font-weight:700;background:var(--paper)}
+tr:last-child td{border-bottom:0}
+.risk{border-left:4px solid var(--red);background:var(--red-soft);padding:16px 18px;border-radius:0 4px 4px 0;display:flex;flex-direction:column;gap:8px}
+.risk strong{color:var(--red)}
+.risk ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{border:1px solid var(--rule);background:var(--card);border-radius:4px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.phase b{font-family:var(--display);font-weight:400;font-size:15px}
+.phase span{font-size:13.5px;color:var(--sub)}
+</style>
+
+<div class="wrap">
+  <header class="lead">
+    <p class="meta">E:\SNS 運用設計 ・ 2026-11-29 ・ すべて無料の道具で回す前提</p>
+    <h1>好奇心で作る競馬AI、<br>その失敗と小さな勝ちを漫画にする仕組み</h1>
+    <p class="concept">コンセプト: <em>好奇心だけで競馬 AI を作り始めた。失敗して、ときどき少しだけ勝つ。その一部始終を、漫画で笑ってもらう。</em> 儲け話はしない。予想屋にもならない。</p>
+    <div class="legend">
+      <span><span class="chip ai">AI</span> Claude Code が調べる・下書き・記録</span>
+      <span><span class="chip pw">ブラウザ</span> Playwright が専用 Chrome を操作</span>
+      <span><span class="chip me">あなた</span> 選ぶ・直す・最後のボタンを押す</span>
+    </div>
+  </header>
+
+  <section>
+    <h2><span class="tag">全体図</span>何がどこにつながるか</h2>
+    <div class="diagram" role="img" aria-label="全体の連携図">
+      <svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker>
+          <marker id="at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-turf" d="M0,0L10,5L0,10z"/></marker>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-red" d="M0,0L10,5L0,10z"/></marker>
+          <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-gold" d="M0,0L10,5L0,10z"/></marker>
+        </defs>
+
+        <!-- Human -->
+        <rect class="me" x="330" y="16" width="300" height="64" rx="8"/>
+        <text class="t-h" x="480" y="44" text-anchor="middle">あなた</text>
+        <text class="t-s" x="480" y="65" text-anchor="middle">ネタを選ぶ・下書きを直して approved にする・返信を送る</text>
+
+        <!-- Sources -->
+        <rect class="box" x="16" y="150" width="200" height="210" rx="6"/>
+        <text class="t-h" x="32" y="178">ネタの素材</text>
+        <text class="t-red" x="32" y="198">読むだけ・書き込まない</text>
+        <text class="t-m" x="32" y="226">E:\競馬AI</text>
+        <text class="t-s" x="32" y="244">1,186 ファイルの旧ツリー</text>
+        <text class="t-s" x="32" y="261">失敗事例集 20 件・引き継ぎ書</text>
+        <text class="t-m" x="32" y="292">E:\keiba</text>
+        <text class="t-s" x="32" y="310">作り直し版・検証の記録</text>
+        <text class="t-s" x="32" y="327">運用の台帳（成績の一次資料）</text>
+
+        <!-- Hub -->
+        <rect class="hub" x="280" y="120" width="380" height="330" rx="8"/>
+        <text class="t-h" x="300" y="150">E:\SNS（Claude Code）</text>
+        <text class="t-turf" x="300" y="170">スキルで毎日の作業を回す</text>
+        <rect class="inner" x="300" y="184" width="165" height="168" rx="4"/>
+        <text x="312" y="206" font-weight="700">スキル</text>
+        <text class="t-m" x="312" y="228">/neta  ネタ掘り</text>
+        <text class="t-m" x="312" y="248">/x-post  投稿案</text>
+        <text class="t-m" x="312" y="268">/4koma  漫画の脚本</text>
+        <text class="t-m" x="312" y="288">/note-article  記事</text>
+        <text class="t-m" x="312" y="308">/reply-assist  返信案</text>
+        <text class="t-m" x="312" y="328">/influencer-scout</text>
+        <text class="t-m" x="312" y="344">/weekly-review</text>
+        <rect class="inner" x="477" y="184" width="165" height="168" rx="4"/>
+        <text x="489" y="206" font-weight="700">記録（Git 管理）</text>
+        <text class="t-m" x="489" y="228">stories/NETA.md</text>
+        <text class="t-m" x="489" y="248">posts/  下書き</text>
+        <text class="t-m" x="489" y="268">note/  原稿</text>
+        <text class="t-m" x="489" y="288">replies/log.csv</text>
+        <text class="t-m" x="489" y="308">research/</text>
+        <text class="t-m" x="489" y="328">analytics/</text>
+        <text x="300" y="380" font-weight="700">状態の流れ</text>
+        <text class="t-s" x="300" y="402">draft（AI） → approved（あなた） → posted（投稿済み）</text>
+        <text class="t-s" x="300" y="424">画像は外部の無料の画像生成 → assets/ に保存</text>
+
+        <!-- Playwright -->
+        <rect class="pw" x="700" y="120" width="120" height="330" rx="8"/>
+        <text class="t-h" x="760" y="150" text-anchor="middle">Playwright</text>
+        <text class="t-s" x="760" y="172" text-anchor="middle">専用 Chrome</text>
+        <text class="t-s" x="760" y="190" text-anchor="middle">プロフィール</text>
+        <text class="t-gold" x="760" y="222" text-anchor="middle">ログインは</text>
+        <text class="t-gold" x="760" y="240" text-anchor="middle">あなたが一度だけ</text>
+        <text class="t-s" x="760" y="280" text-anchor="middle">読む:</text>
+        <text class="t-s" x="760" y="298" text-anchor="middle">リスト・通知</text>
+        <text class="t-s" x="760" y="316" text-anchor="middle">アナリティクス</text>
+        <text class="t-s" x="760" y="350" text-anchor="middle">書く:</text>
+        <text class="t-s" x="760" y="368" text-anchor="middle">承認済みの投稿</text>
+        <text class="t-s" x="760" y="386" text-anchor="middle">返信は入力まで</text>
+        <text class="t-s" x="760" y="404" text-anchor="middle">note は下書き保存</text>
+
+        <!-- Platforms -->
+        <rect class="plat" x="860" y="120" width="124" height="66" rx="6"/>
+        <text class="t-h" x="922" y="150" text-anchor="middle">X</text>
+        <text class="t-s" x="922" y="172" text-anchor="middle">主戦場・返信</text>
+        <rect class="plat" x="860" y="208" width="124" height="66" rx="6"/>
+        <text class="t-h" x="922" y="238" text-anchor="middle">Threads</text>
+        <text class="t-s" x="922" y="260" text-anchor="middle">転用・会話</text>
+        <rect class="plat" x="860" y="296" width="124" height="66" rx="6"/>
+        <text class="t-h" x="922" y="326" text-anchor="middle">Instagram</text>
+        <text class="t-s" x="922" y="348" text-anchor="middle">4コマの棚</text>
+        <rect class="plat" x="860" y="384" width="124" height="66" rx="6"/>
+        <text class="t-h" x="922" y="414" text-anchor="middle">note</text>
+        <text class="t-s" x="922" y="436" text-anchor="middle">物語・有料</text>
+
+        <!-- GitHub -->
+        <rect class="box" x="370" y="510" width="200" height="66" rx="6"/>
+        <text class="t-h" x="470" y="538" text-anchor="middle">GitHub（非公開）</text>
+        <text class="t-m" x="470" y="560" text-anchor="middle">sns112920226</text>
+
+        <!-- arrows -->
+        <path class="ln" d="M216,255 L276,255" marker-end="url(#a)"/>
+        <text class="t-s" x="222" y="245">読む</text>
+
+        <path class="ln-red" d="M440,80 L440,116" marker-end="url(#ar)"/>
+        <path class="ln-turf" d="M520,116 L520,84" marker-end="url(#at)"/>
+        <text class="t-red" x="360" y="104">承認・修正</text>
+        <text class="t-turf" x="528" y="104">候補・下書き</text>
+
+        <path class="ln-gold" d="M660,250 L696,250" marker-end="url(#ag)"/>
+        <path class="ln-gold" d="M696,300 L664,300" marker-end="url(#ag)"/>
+
+        <path class="ln-gold" d="M820,153 L856,153" marker-start="url(#ag)" marker-end="url(#ag)"/>
+        <path class="ln-gold" d="M820,241 L856,241" marker-start="url(#ag)" marker-end="url(#ag)"/>
+        <path class="ln-gold" d="M820,329 L856,329" marker-start="url(#ag)" marker-end="url(#ag)"/>
+        <path class="ln-gold" d="M820,417 L856,417" marker-start="url(#ag)" marker-end="url(#ag)"/>
+
+        <path class="ln-red" d="M630,40 L922,40 L922,114" marker-end="url(#ar)"/>
+        <text class="t-red" x="700" y="32">返信・いいね・フォローの最後のボタン</text>
+
+        <path class="ln" d="M470,450 L470,506" marker-end="url(#a)"/>
+        <text class="t-s" x="478" y="484">git commit / push</text>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="tag">4 本の流れ</span>毎日・毎週まわすこと</h2>
+    <div class="flows">
+      <article class="flow">
+        <h3>① 発信する <small>毎日 2〜3 本・漫画は週 2</small></h3>
+        <ol>
+          <li><span class="chip ai">AI</span><span>素材フォルダを読み、失敗と小さな勝ちをネタ帳に足す（<code>/neta</code>）</span></li>
+          <li><span class="chip me">あなた</span><span>今日のネタを選び、そのときの気持ちを一言足す</span></li>
+          <li><span class="chip ai">AI</span><span>4コマの脚本と画像用プロンプト、X・Threads・Instagram の文面を作る</span></li>
+          <li><span class="chip me">あなた</span><span>画像を作って文字を入れ、文面を直して <code>approved</code> にする</span></li>
+          <li><span class="chip pw">ブラウザ</span><span>決めた時刻に、承認済みの投稿だけを投稿する</span></li>
+        </ol>
+        <p class="out">記録先: <code>posts/</code> ・ <code>stories/NETA.md</code></p>
+      </article>
+      <article class="flow" style="border-top-color:var(--red)">
+        <h3>② 返信で見つけてもらう <small>1 日 10〜20 件</small></h3>
+        <ol>
+          <li><span class="chip pw">ブラウザ</span><span>非公開リスト「狙い」の新しい投稿を読み取る（読むだけ）</span></li>
+          <li><span class="chip ai">AI</span><span>返す価値を ◎○× で判定し、体験・数字・質問の型で案を 2〜3 個</span></li>
+          <li><span class="chip me">あなた</span><span>1 つ選んで自分の言葉に直す</span></li>
+          <li><span class="chip pw">ブラウザ</span><span>その投稿を開き、返信欄に文面を入れるところまで</span></li>
+          <li><span class="chip me">あなた</span><span>読み直して送信ボタンを押す</span></li>
+        </ol>
+        <p class="out">記録先: <code>replies/log.csv</code>（翌日に反応を追記）</p>
+      </article>
+      <article class="flow" style="border-top-color:var(--gold)">
+        <h3>③ 似たアカウントを調べる <small>週 1</small></h3>
+        <ol>
+          <li><span class="chip ai">AI</span><span>Web 検索で、AI 開発・競馬データ・データ分析・漫画の発信者を探す（<code>/influencer-scout</code>）</span></li>
+          <li><span class="chip pw">ブラウザ</span><span>候補のプロフィールと最近の投稿を数件だけ読む</span></li>
+          <li><span class="chip ai">AI</span><span>規模・伸びている型・返信してくれるか・相性を一覧にする</span></li>
+          <li><span class="chip me">あなた</span><span>リストに入れる人を決めて、X のリストに追加する</span></li>
+        </ol>
+        <p class="out">記録先: <code>research/influencers.csv</code></p>
+      </article>
+      <article class="flow" style="border-top-color:var(--ink)">
+        <h3>④ 振り返る <small>毎週月曜</small></h3>
+        <ol>
+          <li><span class="chip pw">ブラウザ</span><span>自分のアナリティクス画面から数字を読み取る</span></li>
+          <li><span class="chip ai">AI</span><span>伸びた投稿・効いた返信・新しいフォロワーの層をまとめる（<code>/weekly-review</code>）</span></li>
+          <li><span class="chip me">あなた</span><span>新しいフォロワーを 20 人ほど見て、狙いの層か確かめる</span></li>
+          <li><span class="chip ai">AI</span><span>来週のネタ配分と狙うアカウントの入れ替え案を出し、Git に記録</span></li>
+        </ol>
+        <p class="out">記録先: <code>analytics/</code></p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="tag">無料の道具</span>使うもの</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>役割</th><th>道具</th><th>費用</th><th>メモ</th></tr></thead>
+        <tbody>
+          <tr><td>考える・書く・記録</td><td>Claude Code（今の契約の範囲）</td><td>追加 0 円</td><td>スキルとネタ帳で毎日の型を固定</td></tr>
+          <tr><td>ブラウザ操作</td><td>Playwright（Python）＋ SNS 専用の Chrome プロフィール</td><td>0 円</td><td>パスワードは渡さず、あなたがそのプロフィールで一度ログイン</td></tr>
+          <tr><td>定時の実行</td><td>Windows タスクスケジューラ</td><td>0 円</td><td>競馬AIで使っているのと同じ仕組み</td></tr>
+          <tr><td>履歴の管理</td><td>Git ＋ GitHub 非公開リポジトリ</td><td>0 円</td><td>下書き・記録・漫画の脚本を残す</td></tr>
+          <tr><td>4コマの絵</td><td>無料枠のある画像生成 AI ＋ 文字入れツール</td><td>0 円〜</td><td>キャラの見た目の説明文を固定して毎回使う</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="risk">
+      <p><strong>ブラウザ自動操作の注意点</strong></p>
+      <ul>
+        <li>X・Instagram・Threads の規約は、公式 API 以外の自動操作を認めていません。見つかるとアカウントの制限や凍結の恐れがあります。</li>
+        <li>そのため、人が使うのと同じ速さ・量に抑えます。読み取りは 1 日数回、投稿は承認済みの数本だけ、返信の送信はあなたの手で行います。</li>
+        <li>大量のフォロー、いいね、同じ文面の連投、DM の自動送信はしません。</li>
+        <li>note は公開と価格の設定を必ずあなたが行います。</li>
+        <li>まずメインではない新しいアカウントで動かし、問題がないか 1〜2 週間見てから広げます。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="tag">進め方</span>3 段階</h2>
+    <div class="phases">
+      <div class="phase"><b>段階 1 ・ 今週</b><span>アカウント作成、プロフィール、キャラ設定。返信は AI が案を出し、あなたが手で貼って送る。Git に記録を残し始める。</span></div>
+      <div class="phase"><b>段階 2 ・ 2〜3 週目</b><span>Playwright で専用 Chrome を開き、リストの読み取りと返信欄への入力までを任せる。アナリティクスの読み取りも追加。</span></div>
+      <div class="phase"><b>段階 3 ・ 1 か月目〜</b><span>承認済み投稿の予約投稿をタスクスケジューラで回す。週次の振り返りと狙う相手の入れ替えを定例にする。</span></div>
+    </div>
+  </section>
+</div>
